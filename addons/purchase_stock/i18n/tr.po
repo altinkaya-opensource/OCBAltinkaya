@@ -307,9 +307,8 @@ msgid ""
 " with the location (%s) of the reordering rule (%s). Change the operation "
 "type or cancel the request for quotation."
 msgstr ""
-"%s Ürünü için, işlem türünün (%s) deposu, yeniden sıralama kuralının (%s) "
-"konumu (%s) ile tutarsız. İşlem türünü değiştirin veya teklif talebini iptal"
-" edin."
+"%s ürünü için işlem türünün deposu (%s) ile konum (%s) uyuşmuyor. Yeniden "
+"sipariş kuralı: %s. İşlem türünü değiştirin veya teklif talebini iptal edin."
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_order_view_form_inherit
@@ -426,14 +425,14 @@ msgid ""
 "Orders for reordering products,they will be scheduled that many days earlier"
 " to cope with unexpected vendor delays."
 msgstr ""
-"Tedarikçi teslimat süreleri için hata payı. Sistem, tekrar sipariş edilen "
-"ürünler için Satın Alma Siparişleri olşturduğunda, beklenmedik tedarikçi "
-"gecikmelerini günler önceden planlayacak."
+"Tedarikçilerin teslim süreleri için güvenlik payı. Sistem, ürünlerin yeniden"
+" siparişi için satınalma siparişlerini olası gecikmelere karşı bu kadar gün "
+"erkene planlar."
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_warehouse_orderpoint
 msgid "Minimum Inventory Rule"
-msgstr "Min. Envanter Kuralı"
+msgstr "Yeniden Sipariş Kuralı"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_stock
@@ -498,7 +497,7 @@ msgstr "Zaman Oranı"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order_line__orderpoint_id
 msgid "Orderpoint"
-msgstr "Sipariş Noktası"
+msgstr "Yeniden Sipariş Kuralı"
 
 #. module: purchase_stock
 #: model:ir.model.fields,help:purchase_stock.field_purchase_order__on_time_rate
@@ -712,7 +711,7 @@ msgstr "Stok Hareketleri"
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_report_stock_report_product_product_replenishment
 msgid "Stock Replenishment Report"
-msgstr "Stok İkmal Raporu"
+msgstr "İkmal Raporu"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_rule
@@ -749,7 +748,7 @@ msgstr "Teslimat Bırakma Adresini görüntülemek için kullanılan teknik alan
 #: code:addons/purchase_stock/models/stock.py:0
 #, python-format
 msgid "The following replenishment order has been generated"
-msgstr "Aşağıdaki yenileme siparişi oluşturuldu"
+msgstr "Aşağıdaki ikmal siparişi oluşturuldu"
 
 #. module: purchase_stock
 #. odoo-python

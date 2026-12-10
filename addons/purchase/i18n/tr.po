@@ -1558,9 +1558,9 @@ msgid ""
 "Orders for reordering products,they will be scheduled that many days earlier"
 " to cope with unexpected vendor delays."
 msgstr ""
-"Tedarikçi teslimat süreleri için hata payı. Sistem, tekrar sipariş edilen "
-"ürünler için Satın Alma Siparişleri olşturduğunda, beklenmedik tedarikçi "
-"gecikmelerini günler önceden planlayacak."
+"Tedarikçilerin teslim süreleri için güvenlik payı. Sistem, ürünlerin yeniden"
+" siparişi için satınalma siparişlerini olası gecikmelere karşı bu kadar gün "
+"erkene planlar."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_has_error

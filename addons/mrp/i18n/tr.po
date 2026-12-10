@@ -27,7 +27,7 @@ msgid ""
 " * Cancelled: The MO has been cancelled, can't be confirmed anymore."
 msgstr ""
 " * Taslak:  MO henüz onaylanmadı.\n"
-" * Onaylandı: MO onaylandı, stok kuralları ve bileşenlerin yeniden sıralanması tetiklendi.\n"
+" * Onaylandı: MO onaylandı, stok kuralları ve bileşenlerin yeniden siparişi tetiklendi.\n"
 " *  Devam Ediyor: Üretim başladı (MO'da veya WO'da).\n"
 " * Kapatılacak: Üretim tamamlandı, MO kapatılmalıdır.\n"
 " * Tamamlandı: MO kapatıldı, stok hareketleri işlendi. \n"
@@ -3317,7 +3317,7 @@ msgstr "Mime Türü"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_warehouse_orderpoint
 msgid "Minimum Inventory Rule"
-msgstr "Min. Envanter Kuralı"
+msgstr "Yeniden Sipariş Kuralı"
 
 #. module: mrp
 #. odoo-javascript
@@ -3734,7 +3734,7 @@ msgstr "Bu işlemin başlayabilmesi için önce tamamlanması gereken işlemler.
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__orderpoint_id
 msgid "Orderpoint"
-msgstr "Sipariş Noktası"
+msgstr "Yeniden Sipariş Kuralı"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__order_ids
@@ -5058,7 +5058,7 @@ msgstr "Stok Alım Raporu"
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_stock_report_product_product_replenishment
 msgid "Stock Replenishment Report"
-msgstr "Stok İkmal Raporu"
+msgstr "İkmal Raporu"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_rule
@@ -5194,7 +5194,7 @@ msgstr ""
 #: code:addons/mrp/models/stock_orderpoint.py:0
 #, python-format
 msgid "The following replenishment order has been generated"
-msgstr "Aşağıdaki yenileme siparişi oluşturuldu"
+msgstr "Aşağıdaki ikmal siparişi oluşturuldu"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_change_production_qty__count_pending_changeset_changes
@@ -5561,7 +5561,7 @@ msgstr "Bu üretim %s'de birleştirildi"
 #: code:addons/mrp/models/stock_rule.py:0
 #, python-format
 msgid "This production order has been created from Replenishment Report."
-msgstr "Bu üretim siparişi, İhtiyaç Kuralı Raporundan oluşturulmuştur."
+msgstr "Bu üretim emri İkmal Raporundan oluşturulmuştur."
 
 #. module: mrp
 #. odoo-python
@@ -6030,7 +6030,7 @@ msgid ""
 "forecasts."
 msgstr ""
 "Uzun sipariş süreniz varsa ve satış tahminlerine dayalı olarak üretim "
-"yaparsanız, yeniden sıralama ve üretim operasyonlarınızı planlamak için bir "
+"yaparsanız, yeniden sipariş ve üretim operasyonlarınızı planlamak için bir "
 "Ana Üretim Planlama raporu kullanmak yararlı olur."
 
 #. module: mrp
@@ -6524,7 +6524,7 @@ msgid ""
 "You can not create a kit-type bill of materials for products that have at "
 "least one reordering rule."
 msgstr ""
-"En az bir yeniden sıralama kuralı olan ürünler için kit tipi ürün reçetesi "
+"En az bir yeniden sipariş kuralı olan ürünler için kit tipi ürün reçetesi "
 "oluşturamazsınız."
 
 #. module: mrp

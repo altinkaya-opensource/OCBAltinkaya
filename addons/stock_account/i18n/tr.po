@@ -698,7 +698,7 @@ msgstr "Stok Miktarının Geçmişi"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_report_stock_report_product_product_replenishment
 msgid "Stock Replenishment Report"
-msgstr "Stok İkmal Raporu"
+msgstr "İkmal Raporu"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_request_count
