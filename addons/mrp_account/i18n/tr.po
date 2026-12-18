@@ -82,6 +82,21 @@ msgid "BoM Count"
 msgstr "BoM Sayısı"
 
 #. module: mrp_account
+#. odoo-python
+#: code:addons/mrp_account/models/product.py:0
+#, python-format
+msgid ""
+"Cannot compute the cost because the bills of materials form a cycle.\n"
+"In %(bom)s (BoM #%(bom_id)s, line #%(line_id)s), component %(component)s "
+"leads back to BoM #%(child_id)s.\n"
+"Check the BoM sequence and the variants this line applies to."
+msgstr ""
+"Ürün reçetelerinde döngü olduğu için maliyet hesaplanamadı.\n"
+"%(bom)s (reçete #%(bom_id)s, satır #%(line_id)s) içindeki %(component)s "
+"bileşeni tekrar #%(child_id)s numaralı reçeteye dönüyor.\n"
+"Reçete sırasını ve bu satırın uygulandığı varyantları kontrol edin."
+
+#. module: mrp_account
 #: model:ir.model.fields,field_description:mrp_account.field_account_analytic_line__category
 msgid "Category"
 msgstr "Kategori"

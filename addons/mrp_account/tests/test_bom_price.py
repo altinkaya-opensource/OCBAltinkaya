@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import common, Form
+from odoo.tests import common, Form, tagged
 from odoo.tools.float_utils import float_round, float_compare
 
 
@@ -254,3 +255,54 @@ class TestBomPrice(TestBomPriceCommon):
         self.assertEqual(self.dining_table.standard_price, 137.5, "After computing price from BoM price should be 137.5")
         scrap_wood.button_bom_cost()
         self.assertEqual(scrap_wood.standard_price, 20.63, "After computing price from BoM price should be 20.63")
+
+
+@tagged('post_install', '-at_install')
+class TestVariantBomPrice(common.TransactionCase):
+
+    def test_template_kit_cost_cycle(self):
+        """Report a cycle through a kit and allow repeated components after resequencing."""
+        attribute = self.env['product.attribute'].create({
+            'name': 'Assembly',
+            'value_ids': [Command.create({'name': name}) for name in ('Kit', 'Base')],
+        })
+        template = self.env['product.template'].create({
+            'name': 'Assembly',
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set(attribute.value_ids.ids)],
+            })],
+        })
+        finished, component = template.product_variant_ids
+        part = self.env['product.template'].create({'name': 'Part'}).product_variant_id
+        part.standard_price = 10
+        variant_bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': template.id,
+            'product_id': component.id,
+            'sequence': 10,
+            'bom_line_ids': [Command.create({'product_id': part.id, 'product_qty': 2})],
+        })
+        kit = self.env['mrp.bom'].create({
+            'product_tmpl_id': template.id,
+            'type': 'phantom',
+            'sequence': 1,
+            'bom_line_ids': [
+                Command.create({'product_id': component.id, 'product_qty': 1}),
+                Command.create({'product_id': part.id, 'product_qty': 1}),
+                Command.create({'product_id': component.id, 'product_qty': 1}),
+            ],
+        })
+
+        with self.assertRaises(UserError) as error:
+            (finished | component).action_bom_cost()
+        message = str(error.exception)
+        self.assertIn(component.display_name, message)
+        self.assertIn(f'#{kit.id}', message)
+        self.assertIn(f'#{kit.bom_line_ids[0].id}', message)
+
+        kit.sequence = variant_bom.sequence + 1
+        kit.bom_line_ids.invalidate_recordset(['child_bom_id'])
+        (finished | component).action_bom_cost()
+        self.assertEqual(kit.bom_line_ids[0].child_bom_id, variant_bom)
+        self.assertEqual(component.standard_price, 20)
+        self.assertEqual(finished.standard_price, 50)
