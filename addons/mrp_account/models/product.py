@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from odoo import _, models
+from odoo.exceptions import UserError
 from odoo.tools import float_round, groupby
 
 
@@ -85,13 +86,26 @@ class ProductProduct(models.Model):
                 opt.time_cycle * 100 / opt.workcenter_id.time_efficiency)
             total += (duration_expected / 60) * opt._total_cost_per_hour()
 
+        # Variants may share a BoM and sibling branches may reuse a component.
+        # Only a repeated product/BoM pair on the current path is a cycle.
+        path = self.env.context.get('_bom_cost_path', ()) + ((self.id, bom.id),)
         for line in bom.bom_line_ids:
             if line._skip_bom_line(self):
                 continue
 
             # Compute recursive if line has `child_line_ids`
             if line.child_bom_id and line.child_bom_id in boms_to_recompute:
-                child_total = line.product_id._compute_bom_price(line.child_bom_id, boms_to_recompute=boms_to_recompute)
+                if (line.product_id.id, line.child_bom_id.id) in path:
+                    raise UserError(_(
+                        "Cannot compute the cost because the bills of materials form a cycle.\n"
+                        "In %(bom)s (BoM #%(bom_id)s, line #%(line_id)s), component %(component)s "
+                        "leads back to BoM #%(child_id)s.\n"
+                        "Check the BoM sequence and the variants this line applies to.",
+                        bom=bom.display_name, bom_id=bom.id, line_id=line.id,
+                        component=line.product_id.display_name, child_id=line.child_bom_id.id,
+                    ))
+                child = line.product_id.with_context(_bom_cost_path=path)
+                child_total = child._compute_bom_price(line.child_bom_id, boms_to_recompute=boms_to_recompute)
                 total += line.product_id.uom_id._compute_price(child_total, line.product_uom_id) * line.product_qty
             else:
                 total += line.product_id.uom_id._compute_price(line.product_id.standard_price, line.product_uom_id) * line.product_qty
