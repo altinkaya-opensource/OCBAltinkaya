@@ -60,7 +60,8 @@ class MailRtcSession(models.Model):
             of the change.
         """
         valid_values = {'is_screen_sharing_on', 'is_camera_on', 'is_muted', 'is_deaf'}
-        self.write({key: values[key] for key in valid_values if key in valid_values})
+        # yiğit: keep only the keys sent, so a partial update works (as in 17.0)
+        self.write({key: values[key] for key in valid_values if key in values})
         session_data = self._mail_rtc_session_format()
         self.env['bus.bus']._sendone(self.channel_id, 'mail.channel.rtc.session/insert', session_data)
 
