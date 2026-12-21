@@ -871,3 +871,13 @@ class TestChannelInternals(MailCommon):
         self.assertEqual(channel_member.rtc_session_ids, current_rtc_sessions)
         self.assertEqual(unused_ids, outdated_rtc_sessions.ids)
         self.assertFalse(outdated_rtc_sessions.exists())
+
+    @users('employee')
+    def test_70_update_and_broadcast_with_some_values(self):
+        """A client may send only the values that changed."""
+        channel = self.env['mail.channel'].browse(self.env['mail.channel'].create_group(partners_to=self.user_employee.partner_id.ids)['id'])
+        channel_member = channel.sudo().channel_member_ids.filtered(lambda channel_member: channel_member.partner_id == self.user_employee.partner_id)
+        session = self.env['mail.channel.rtc.session'].sudo().create({'channel_member_id': channel_member.id})
+        session._update_and_broadcast({'is_muted': True})
+        self.assertTrue(session.is_muted)
+        self.assertFalse(session.is_camera_on)
