@@ -1537,6 +1537,14 @@ class Float(Field):
     def _description_digits(self, env):
         return self.get_digits(env)
 
+    @property
+    def is_price(self):
+        """ yigit: whether the field is a unit price, displayed like an amount. """
+        return self._digits == 'Product Price'
+
+    # left out of the descriptions of the other fields
+    _description_is_price = property(lambda self: self.is_price or None)
+
     def convert_to_column(self, value, record, values=None, validate=True):
         result = float(value or 0.0)
         digits = self.get_digits(record.env)

@@ -2516,8 +2516,8 @@ QUnit.module('LegacyViews', {
 
         assert.strictEqual(list.$('.o_data_row td:nth(1)').text(), '1200.00',
             "field should still be formatted based on currency");
-        assert.strictEqual(list.$('tfoot td:nth(1)').text(), '2000.000',
-            "aggregates monetary use digits attribute if available");
+        assert.strictEqual(list.$('tfoot td:nth(1)').text(), '2000.00',
+            "yigit: aggregates monetary follow the display rule of the amounts");
 
         list.destroy();
     });

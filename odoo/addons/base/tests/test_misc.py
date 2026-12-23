@@ -302,6 +302,87 @@ class TestFormatLangDate(TransactionCase):
         self.assertEqual(misc.format_date(self.env, date_datetime), '12/31/2016', "User's tz must be ignored when tz is specifed in datetime object")
 
 
+class TestMoneyDisplay(TransactionCase):
+    """ yigit: Every price and amount is displayed with the same rule. """
+
+    def setUp(self):
+        super().setUp()
+        self.env['res.lang']._activate_lang('tr_TR')
+        self.env.ref('base.lang_tr').write({
+            'grouping': '[3,0]', 'decimal_point': ',', 'thousands_sep': '.',
+        })
+        self.lira = self.env.ref('base.TRY')
+        self.usd = self.env.ref('base.USD')
+        self.env.ref('base.lang_en').grouping = '[3,0]'
+        (self.lira + self.usd).position = 'before'
+
+    def _check(self, currency, cases):
+        env = self.env(context={'lang': 'tr_TR'})
+        for amount, expected in cases:
+            with self.subTest(currency=currency.name, amount=amount):
+                self.assertEqual(misc.formatLang(env, amount, currency_obj=currency), f'{currency.symbol}\N{NO-BREAK SPACE}{expected}')
+                formatted = misc.format_amount(env, amount, currency).replace('\N{ZERO WIDTH NO-BREAK SPACE}', '')
+                self.assertEqual(formatted, f'{currency.symbol}\N{NO-BREAK SPACE}{expected}')
+
+    def test_turkish_lira(self):
+        self._check(self.lira, [
+            (2850, '2.850'),
+            (12825.0, '12.825'),
+            (0, '0'),
+            (1.5, '1,50'),
+            (226.79, '226,79'),
+            (1.7248, '1,7248'),
+            (-8.9, '-8,90'),
+            (-2850, '-2.850'),
+            (0.00004, '0'),
+            (-0.00004, '0'),
+            (2849.99996, '2.850'),
+            (0.1 + 0.2, '0,30'),
+        ])
+
+    def test_other_currencies(self):
+        self._check(self.usd, [
+            (4.25, '4,25'),
+            (2850, '2.850,00'),
+            (1.325, '1,325'),
+            (297.6298, '297,6298'),
+            (0.05678, '0,0568'),
+            (0, '0,00'),
+            (-0.00004, '0,00'),
+            (-8.9, '-8,90'),
+        ])
+
+    def test_currency_without_subunit(self):
+        """ The currency's own precision is the minimum when it is below 2. """
+        yen = self.env.ref('base.JPY')
+        self.assertEqual(misc.money_display(1500.0, yen), (1500.0, 0))
+
+    def test_language_of_the_document(self):
+        self.assertEqual(misc.format_amount(self.env, 2850.5, self.lira, 'en_US'), '₺\N{NO-BREAK SPACE}2,850.50')
+
+    def test_digits_without_currency(self):
+        """ Quantities, rates and percentages keep their own precision. """
+        env = self.env(context={'lang': 'tr_TR'})
+        self.assertEqual(misc.formatLang(env, 2850), '2.850,00')
+        self.assertEqual(misc.formatLang(env, 1.5, digits=3), '1,500')
+        self.assertEqual(misc.formatLang(env, '', currency_obj=self.lira), '')
+
+    def test_monetary_widget(self):
+        converter = self.env['ir.qweb.field.monetary'].with_context(lang='tr_TR')
+        for amount, expected in [(2850, '2.850'), (1.7248, '1,7248'), (1.5, '1,50')]:
+            with self.subTest(amount=amount):
+                self.assertEqual(
+                    converter.value_to_html(amount, {'display_currency': self.lira}),
+                    f'{self.lira.symbol}\N{NO-BREAK SPACE}<span class="oe_currency_value">{expected}</span>',
+                )
+
+    def test_float_widget_price(self):
+        converter = self.env['ir.qweb.field.float'].with_context(lang='tr_TR')
+        options = {'decimal_precision': 'Product Price'}
+        self.assertEqual(converter.value_to_html(1.5, options), '1,50')
+        self.assertEqual(converter.value_to_html(1.7248, options), '1,7248')
+
+
 class TestCallbacks(BaseCase):
     def test_callback(self):
         log = []

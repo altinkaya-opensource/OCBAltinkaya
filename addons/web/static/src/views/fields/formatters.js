@@ -7,7 +7,7 @@ import { registry } from "@web/core/registry";
 import { escape, nbsp, sprintf } from "@web/core/utils/strings";
 import { isBinarySize } from "@web/core/utils/binary";
 import { session } from "@web/session";
-import { humanNumber, insertThousandsSep } from "@web/core/utils/numbers";
+import { humanNumber, insertThousandsSep, moneyDisplay } from "@web/core/utils/numbers";
 
 import { markup } from "@odoo/owl";
 
@@ -25,6 +25,25 @@ function humanSize(value) {
             decimals: 2,
         }) + suffix
     );
+}
+
+/**
+ * yigit: extracted from `formatMonetary`, shared with the unit prices.
+ *
+ * @param {Object} options see `formatMonetary`
+ * @returns {Object|undefined} the currency of the value
+ */
+function getCurrency(options) {
+    let currencyId = options.currencyId;
+    if (!currencyId && options.data) {
+        const currencyField =
+            options.currencyField ||
+            (options.field && options.field.currency_field) ||
+            "currency_id";
+        const dataValue = options.data[currencyField];
+        currencyId = Array.isArray(dataValue) ? dataValue[0] : dataValue;
+    }
+    return session.currencies[currencyId];
 }
 
 // -----------------------------------------------------------------------------
@@ -97,6 +116,10 @@ export function formatChar(value, options) {
  *   insert `thousandsSep`. See `insertThousandsSep` method.
  * @param {boolean} [options.noTrailingZeros=false] if true, the decimal part
  *   won't contain unnecessary trailing zeros.
+ * @param {Object} [options.field] description of the field. A unit price (`is_price`)
+ *   follows the display rule of the amounts instead of `options.digits`.
+ * @param {Object} [options.data] a mapping of field names to field values, used to
+ *   find the currency of a unit price
  * @returns {string}
  */
 export function formatFloat(value, options = {}) {
@@ -105,6 +128,13 @@ export function formatFloat(value, options = {}) {
     }
     if (options.humanReadable) {
         return humanNumber(value, options);
+    }
+    // yigit: the pivot view gives the field itself as options
+    const field = options.field || options;
+    if (field.is_price) {
+        const price = moneyDisplay(value, getCurrency(options));
+        value = price.value;
+        options = { ...options, digits: price.digits };
     }
     const grouping = options.grouping || l10n.grouping;
     const thousandsSep = "thousandsSep" in options ? options.thousandsSep : l10n.thousandsSep;
@@ -273,7 +303,7 @@ export function formatX2many(value) {
  * @param {boolean} [options.humanReadable] if true, large numbers are formatted
  *   to a human readable format.
  * @param {[number, number]} [options.digits] the number of digits that should
- *   be used, instead of the default digits precision in the field.  The first
+ *   be used in the human readable format, instead of the currency's.  The first
  *   number is always ignored (legacy constraint)
  * @returns {string}
  */
@@ -284,23 +314,16 @@ export function formatMonetary(value, options = {}) {
         return "";
     }
 
-    let currencyId = options.currencyId;
-    if (!currencyId && options.data) {
-        const currencyField =
-            options.currencyField ||
-            (options.field && options.field.currency_field) ||
-            "currency_id";
-        const dataValue = options.data[currencyField];
-        currencyId = Array.isArray(dataValue) ? dataValue[0] : dataValue;
-    }
-    const currency = session.currencies[currencyId];
-    const digits = options.digits || (currency && currency.digits);
+    const currency = getCurrency(options);
 
     let formattedValue;
     if (options.humanReadable) {
+        const digits = options.digits || (currency && currency.digits);
         formattedValue = humanNumber(value, { decimals: digits ? digits[1] : 2 });
     } else {
-        formattedValue = formatFloat(value, { digits });
+        // yigit: the decimals follow the value, not the currency nor the field
+        const money = moneyDisplay(value, currency);
+        formattedValue = formatFloat(money.value, { digits: money.digits });
     }
 
     if (!currency || options.noSymbol) {

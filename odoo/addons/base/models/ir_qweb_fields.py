@@ -14,7 +14,7 @@ from lxml import etree, html
 from odoo import api, fields, models, _, _lt, tools
 from odoo.tools import posix_to_ldml, float_utils, format_date, format_duration, pycompat
 from odoo.tools.mail import safe_attrs
-from odoo.tools.misc import get_lang, babel_locale_parse
+from odoo.tools.misc import get_lang, babel_locale_parse, money_display
 
 _logger = logging.getLogger(__name__)
 
@@ -170,6 +170,9 @@ class FloatConverter(models.AbstractModel):
     def value_to_html(self, value, options):
         if 'decimal_precision' in options:
             precision = self.env['decimal.precision'].precision_get(options['decimal_precision'])
+            if options['decimal_precision'] == 'Product Price':
+                # yigit: unit prices are displayed like amounts
+                _, precision = money_display(value, self.env['res.currency'])
         else:
             precision = options['precision']
 
@@ -193,7 +196,12 @@ class FloatConverter(models.AbstractModel):
     @api.model
     def record_to_html(self, record, field_name, options):
         if 'precision' not in options and 'decimal_precision' not in options:
-            _, precision = record._fields[field_name].get_digits(record.env) or (None, None)
+            field = record._fields[field_name]
+            _, precision = field.get_digits(record.env) or (None, None)
+            if field.is_price:
+                # yigit: unit prices are displayed like amounts
+                currency = record['currency_id'] if 'currency_id' in record._fields else record.env['res.currency']
+                _, precision = money_display(record[field_name], currency)
             options = dict(options, precision=precision)
         return super(FloatConverter, self).record_to_html(record, field_name, options)
 
@@ -444,13 +452,6 @@ class MonetaryConverter(models.AbstractModel):
         if not isinstance(value, (int, float)):
             raise ValueError(_("The value send to monetary field is not a number."))
 
-        # lang.format mandates a sprintf-style format. These formats are non-
-        # minimal (they have a default fixed precision instead), and
-        # lang.format will not set one by default. currency.round will not
-        # provide one either. So we need to generate a precision value
-        # (integer > 0) from the currency's rounding (a float generally < 1.0).
-        fmt = "%.{0}f".format(display_currency.decimal_places)
-
         if options.get('from_currency'):
             date = options.get('date') or fields.Date.today()
             company_id = options.get('company_id')
@@ -460,8 +461,12 @@ class MonetaryConverter(models.AbstractModel):
                 company = self.env.company
             value = options['from_currency']._convert(value, display_currency, company, date)
 
+        # yigit: the decimals follow the value, not the currency
+        value, digits = money_display(value, display_currency)
+        fmt = "%.{0}f".format(digits)
+
         lang = self.user_lang()
-        formatted_amount = lang.format(fmt, display_currency.round(value),
+        formatted_amount = lang.format(fmt, value,
                                 grouping=True, monetary=True).replace(r' ', '\N{NO-BREAK SPACE}').replace(r'-', '-\N{ZERO WIDTH NO-BREAK SPACE}')
 
         pre = post = ''

@@ -50,6 +50,7 @@ from odoo.loglevels import get_encodings, ustr, exception_to_unicode     # noqa
 from . import pycompat
 from .cache import *
 from .config import config
+from .float_utils import float_repr, float_round
 from .parse_version import parse_version
 from .which import which
 
@@ -1363,6 +1364,25 @@ def babel_locale_parse(lang_code):
         except:
             return babel.Locale.parse("en_US")
 
+def money_display(amount, currency):
+    """ yigit: Display rule shared by every price and amount: round to 4 decimals and
+        drop the trailing zeros, but keep at least 2 decimals. A whole Turkish lira
+        value is displayed without decimals.
+
+        :param float amount: the price or the amount to display
+        :param currency: its `res.currency` record, empty when unknown
+        :return: the rounded amount and the number of decimals to display
+        :rtype: tuple(float, int)
+    """
+    # adding 0.0 removes the minus sign of a negative zero
+    amount = float_round(amount, precision_digits=4) + 0.0
+    decimals = len(float_repr(amount, 4).rstrip('0').partition('.')[2])
+    if not decimals and currency.name == 'TRY':
+        return amount, 0
+    # currencies without a subunit (e.g. JPY) keep their own precision
+    return amount, max(decimals, min(currency.decimal_places, 2) if currency else 2)
+
+
 def formatLang(env, value, digits=None, grouping=True, monetary=False, dp=False, currency_obj=False):
     """
         Assuming 'Account' decimal.precision=3:
@@ -1370,18 +1390,19 @@ def formatLang(env, value, digits=None, grouping=True, monetary=False, dp=False,
             formatLang(value, digits=4) -> digits=4
             formatLang(value, dp='Account') -> digits=3
             formatLang(value, digits=5, dp='Account') -> digits=5
+        yigit: with a currency, `money_display` decides the digits instead.
     """
 
-    if digits is None:
+    if isinstance(value, str) and not value:
+        return ''
+
+    if currency_obj:
+        value, digits = money_display(value, currency_obj)
+    elif digits is None:
         digits = DEFAULT_DIGITS = 2
         if dp:
             decimal_precision_obj = env['decimal.precision']
             digits = decimal_precision_obj.precision_get(dp)
-        elif currency_obj:
-            digits = currency_obj.decimal_places
-
-    if isinstance(value, str) and not value:
-        return ''
 
     lang_obj = get_lang(env)
 
@@ -1577,10 +1598,12 @@ def format_decimalized_amount(amount, currency=None):
 
 
 def format_amount(env, amount, currency, lang_code=False):
-    fmt = "%.{0}f".format(currency.decimal_places)
+    # yigit: the decimals follow the amount, not the currency
+    amount, digits = money_display(amount, currency)
+    fmt = "%.{0}f".format(digits)
     lang = get_lang(env, lang_code)
 
-    formatted_amount = lang.format(fmt, currency.round(amount), grouping=True, monetary=True)\
+    formatted_amount = lang.format(fmt, amount, grouping=True, monetary=True)\
         .replace(r' ', u'\N{NO-BREAK SPACE}').replace(r'-', u'-\N{ZERO WIDTH NO-BREAK SPACE}')
 
     pre = post = u''

@@ -28,7 +28,11 @@ export class FloatField extends Component {
         if (this.props.inputType === "number" && !this.props.readonly && this.props.value) {
             return this.props.value;
         }
-        return formatFloat(this.props.value, { digits: this.props.digits });
+        return formatFloat(this.props.value, {
+            digits: this.props.digits,
+            field: this.props.record.fields[this.props.name],
+            data: this.props.record.data,
+        });
     }
 }
 

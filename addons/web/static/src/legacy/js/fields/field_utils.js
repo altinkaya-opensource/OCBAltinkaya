@@ -20,6 +20,7 @@ var dom = require('web.dom');
 var session = require('web.session');
 var time = require('web.time');
 var utils = require('web.utils');
+const { moneyDisplay } = require('@web/core/utils/numbers');
 
 var _t = core._t;
 
@@ -356,12 +357,10 @@ function formatMonetary(value, field, options) {
         currency = session.get_currency(currency_id);
     }
 
-    var digits = (currency && currency.digits) || options.digits;
-    if (options.field_digits === true) {
-        digits = field.digits || digits;
-    }
-    var formatted_value = formatFloat(value, field,
-        _.extend({}, options , {digits: digits})
+    // yigit: the decimals follow the value, not the currency nor the field
+    const money = moneyDisplay(value, currency);
+    var formatted_value = formatFloat(money.value, field,
+        _.extend({}, options , {digits: money.digits})
     );
 
     if (!currency || options.noSymbol) {

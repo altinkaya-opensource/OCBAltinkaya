@@ -148,7 +148,7 @@ class TestCurrencyExport(TestExport):
             ),)
 
     def test_currency_precision(self):
-        """ Precision should be the currency's, not the float field's
+        """ yigit: Precision should be the amount's, up to 4 decimals
         """
         currency = self.create(self.Currency, name="Test", symbol=u"test",)
         obj = self.create(self.Model, value=0.1234567)
@@ -157,7 +157,7 @@ class TestCurrencyExport(TestExport):
 
         self.assertEqual(
             converted,
-                      u'<span class="oe_currency_value">0.12</span>'
+                      u'<span class="oe_currency_value">0.1235</span>'
                       u'\N{NO-BREAK SPACE}{symbol}'.format(
                 symbol=currency.symbol
             ),)

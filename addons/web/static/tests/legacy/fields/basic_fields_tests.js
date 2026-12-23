@@ -1138,11 +1138,11 @@ QUnit.module('Legacy basic_fields', {
         });
 
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0-8.9',
+        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0-8.8986',
             'The value should be displayed properly.');
 
         await testUtils.form.clickEdit(form);
-        assert.strictEqual(form.$('.o_field_widget[name=qux] input').val(), '-8.9',
+        assert.strictEqual(form.$('.o_field_widget[name=qux] input').val(), '-8.8986',
             'The input should be rendered without the currency symbol.');
         assert.strictEqual(form.$('.o_field_widget[name=qux] input').parent().children().first().text(), '$',
             'The input should be preceded by a span containing the currency symbol.');
@@ -1153,7 +1153,7 @@ QUnit.module('Legacy basic_fields', {
 
         await testUtils.form.clickSave(form);
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0109.2',
+        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0109.2459',
             'The new value should be rounded properly.');
 
         form.destroy();
@@ -5913,7 +5913,7 @@ QUnit.module('Legacy basic_fields', {
 
         await testUtils.form.clickSave(form);
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0108.25',
+        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a0108.2459',
             'The new value should be rounded properly.');
 
         form.destroy();
@@ -5943,17 +5943,17 @@ QUnit.module('Legacy basic_fields', {
         });
 
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_list_table .o_list_number').first().text(), '$\u00a099.9',
+        assert.strictEqual(form.$('.o_list_table .o_list_number').first().text(), '$\u00a099.90',
                            'The value should be displayed properly.');
-        assert.hasAttrValue(form.$('.o_list_table .o_list_number').first(), 'title', '$\u00a099.9',
+        assert.hasAttrValue(form.$('.o_list_table .o_list_number').first(), 'title', '$\u00a099.90',
                            'The title value should be displayed properly.');
 
         await testUtils.form.clickEdit(form);
 
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_list_table .o_list_number').first().text(), '$\u00a099.9',
+        assert.strictEqual(form.$('.o_list_table .o_list_number').first().text(), '$\u00a099.90',
                            'The value should be displayed properly.');
-        assert.hasAttrValue(form.$('.o_list_table .o_list_number').first(), 'title', '$\u00a099.9',
+        assert.hasAttrValue(form.$('.o_list_table .o_list_number').first(), 'title', '$\u00a099.90',
                             'The title value should be displayed properly.');
 
         form.destroy();
@@ -5982,7 +5982,7 @@ QUnit.module('Legacy basic_fields', {
         await testUtils.form.clickEdit(form);
         await testUtils.fields.editInput(form.$('.o_field_monetary input'), '=100/3');
         await testUtils.form.clickSave(form);
-        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a033.33',
+        assert.strictEqual(form.$('.o_field_widget').first().text(), '$\u00a033.3333',
             'The new value should be calculated and rounded properly.');
 
         form.destroy();
@@ -6023,7 +6023,7 @@ QUnit.module('Legacy basic_fields', {
 
         await testUtils.form.clickSave(form);
         // Non-breaking space between the currency and the amount
-        assert.strictEqual(form.$('.o_field_widget').first().text(), '108.25\u00a0€',
+        assert.strictEqual(form.$('.o_field_widget').first().text(), '108.2459\u00a0€',
             'The new value should be rounded properly.');
 
         form.destroy();
@@ -6159,7 +6159,7 @@ QUnit.module('Legacy basic_fields', {
             'The typed value should be correctly displayed.');
 
         await testUtils.dom.click(list.$buttons.find('.o_list_button_save'));
-        assert.strictEqual(list.$('tr.o_data_row td:not(.o_list_record_selector):contains($)').text(), '$\u00a0108.25',
+        assert.strictEqual(list.$('tr.o_data_row td:not(.o_list_record_selector):contains($)').text(), '$\u00a0108.2459',
             'The new value should be rounded properly.');
 
         list.destroy();

@@ -267,12 +267,12 @@ QUnit.module("Fields", (hooks) => {
         assert.strictEqual(formatMonetary(false), "");
         assert.strictEqual(formatMonetary(200), "200.00");
 
-        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 10 }), "1,234,567.65\u00a0€");
-        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 11 }), "$\u00a01,234,567.65");
-        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 44 }), "1,234,567.65");
+        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 10 }), "1,234,567.654\u00a0€");
+        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 11 }), "$\u00a01,234,567.654");
+        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 44 }), "1,234,567.654");
         assert.deepEqual(
             formatMonetary(1234567.654, { currencyId: 10, noSymbol: true }),
-            "1,234,567.65"
+            "1,234,567.654"
         );
         assert.deepEqual(
             formatMonetary(8.0, { currencyId: 10, humanReadable: true }),
@@ -288,12 +288,12 @@ QUnit.module("Fields", (hooks) => {
         );
         assert.deepEqual(
             formatMonetary(1234567.654, { currencyId: 44, digits: [69, 1] }),
-            "1,234,567.7"
+            "1,234,567.654"
         );
         assert.deepEqual(
             formatMonetary(1234567.654, { currencyId: 11, digits: [69, 1] }),
-            "$\u00a01,234,567.7",
-            "options digits should take over currency digits when both are defined"
+            "$\u00a01,234,567.654",
+            "yigit: the decimals follow the value, not the digits"
         );
 
         // GES TODO do we keep below behavior ?
@@ -317,6 +317,39 @@ QUnit.module("Fields", (hooks) => {
         // assert.strictEqual(formatMonetary(200, { field: floatField, data }), "$ 200.00");
     });
 
+    QUnit.test("prices and amounts share one display rule", function (assert) {
+        patchWithCleanup(session.currencies, {
+            10: { name: "TRY", digits: [69, 2], position: "before", symbol: "₺" },
+            11: { name: "USD", digits: [69, 2], position: "before", symbol: "$" },
+            12: { name: "JPY", digits: [69, 0], position: "before", symbol: "¥" },
+        });
+        const field = { type: "float", digits: [16, 4], is_price: true };
+        for (const [currencyId, value, expected] of [
+            [10, 2850, "2,850"],
+            [10, 1.5, "1.50"],
+            [10, 226.79, "226.79"],
+            [10, 1.7248, "1.7248"],
+            [10, -8.9, "-8.90"],
+            [10, -0.00001, "0"],
+            [11, 2850, "2,850.00"],
+            [11, 4.25, "4.25"],
+            [11, 1.325, "1.325"],
+            [11, 297.6298, "297.6298"],
+            [11, 0.05678, "0.0568"],
+            [12, 1500, "1,500"],
+        ]) {
+            assert.strictEqual(formatMonetary(value, { currencyId, noSymbol: true }), expected);
+            const data = { currency_id: [currencyId, "currency"] };
+            assert.strictEqual(formatFloat(value, { field, data }), expected);
+        }
+        assert.strictEqual(formatFloat(2850, { field }), "2,850.00");
+        assert.strictEqual(
+            formatFloat(1.5, { field: { type: "float", digits: [16, 3] }, digits: [16, 3] }),
+            "1.500",
+            "the other floats keep their digits"
+        );
+    });
+
     QUnit.test("formatMonetary without currency", function (assert) {
         patchWithCleanup(session, {
             currencies: {},
@@ -325,7 +358,7 @@ QUnit.module("Fields", (hooks) => {
             formatMonetary(1234567.654, { currencyId: 10, humanReadable: true }),
             "1.23M"
         );
-        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 10 }), "1,234,567.65");
+        assert.deepEqual(formatMonetary(1234567.654, { currencyId: 10 }), "1,234,567.654");
     });
 
     QUnit.test("formatPercentage", function (assert) {
