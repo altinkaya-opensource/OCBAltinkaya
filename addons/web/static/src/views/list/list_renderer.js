@@ -582,6 +582,7 @@ export class ListRenderer extends Component {
                 const formatOptions = {
                     digits: rawAttrs.digits ? JSON.parse(rawAttrs.digits) : undefined,
                     escape: true,
+                    field,
                 };
                 if (currencyId) {
                     formatOptions.currencyId = currencyId;
@@ -606,6 +607,7 @@ export class ListRenderer extends Component {
         const formatOptions = {
             digits: rawAttrs.digits ? JSON.parse(rawAttrs.digits) : field.digits,
             escape: true,
+            field,
         };
         return formatter ? formatter(aggregateValue, formatOptions) : aggregateValue;
     }

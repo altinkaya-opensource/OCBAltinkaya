@@ -2,7 +2,7 @@
 
 import { _lt } from "@web/core/l10n/translation";
 import { getBorderWhite, DEFAULT_BG, getColor, hexToRGBA } from "./colors";
-import { formatFloat } from "@web/views/fields/formatters";
+import { formatFloat, formatMonetary } from "@web/views/fields/formatters";
 import { SEP } from "./graph_model";
 import { sortBy } from "@web/core/utils/arrays";
 import { loadJS } from "@web/core/assets";
@@ -195,7 +195,12 @@ export class GraphRenderer extends Component {
         if (largeNumber) {
             return formatFloat(value, { humanReadable: true, decimals: 2, minDigits: 1 });
         }
-        return formatFloat(value);
+        const { fields, measure } = this.model.metaData;
+        const field = fields[measure];
+        if (field && field.type === "monetary") {
+            return formatMonetary(value);
+        }
+        return formatFloat(value, { field });
     }
 
     /**

@@ -126,14 +126,14 @@ QUnit.module("Fields", (hooks) => {
         await editInput(target, ".o_field_monetary input", "108.2458938598598");
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "108.25",
+            "108.2459",
             "The new value should be rounded properly after the blur"
         );
 
         await clickSave(target);
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "108.25",
+            "108.2459",
             "The new value should be rounded properly."
         );
     });
@@ -174,14 +174,14 @@ QUnit.module("Fields", (hooks) => {
         await editInput(target, ".o_field_monetary input", "108.2458938598598");
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "108.25",
+            "108.2459",
             "The new value should be rounded properly after the blur"
         );
 
         await clickSave(target);
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "108.25",
+            "108.2459",
             "The new value should be rounded properly."
         );
     });
@@ -213,7 +213,7 @@ QUnit.module("Fields", (hooks) => {
         await clickSave(target);
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "33.33",
+            "33.3333",
             "The new value should be calculated and rounded properly."
         );
     });
@@ -245,7 +245,7 @@ QUnit.module("Fields", (hooks) => {
         await clickSave(target);
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "33.33",
+            "33.3333",
             "The new value should be calculated and rounded properly."
         );
     });
@@ -455,14 +455,14 @@ QUnit.module("Fields", (hooks) => {
         await editInput(target, ".o_field_widget input", "108.2458938598598");
         assert.strictEqual(
             target.querySelector(".o_field_widget  input").value,
-            "108.25",
+            "108.2459",
             "The typed value should be correctly displayed and formatted on blur"
         );
 
         await clickSave(target);
         assert.strictEqual(
             dollarCell.textContent,
-            "$\u00a0108.25",
+            "$\u00a0108.2459",
             "The new value should be correct"
         );
     });
@@ -550,14 +550,14 @@ QUnit.module("Fields", (hooks) => {
         await editInput(target, ".o_field_widget input", "108.2458938598598");
         assert.strictEqual(
             target.querySelector(".o_field_widget  input").value,
-            "108.25",
+            "108.2459",
             "The typed value should be correctly displayed and formatted on blur"
         );
 
         await clickSave(target);
         assert.strictEqual(
             dollarCell.textContent,
-            "$\u00a0108.25",
+            "$\u00a0108.2459",
             "The new value should be correct"
         );
     });
@@ -893,7 +893,7 @@ QUnit.module("Fields", (hooks) => {
 
         assert.strictEqual(
             target.querySelector(".o_field_widget[name=float_field] input").value,
-            "-8.9",
+            "-8.8986",
             "The input should be rendered without the currency symbol."
         );
         assert.strictEqual(
@@ -906,14 +906,14 @@ QUnit.module("Fields", (hooks) => {
         await editInput(target, ".o_field_monetary input", "109.2458938598598");
         assert.strictEqual(
             target.querySelector(".o_field_widget[name=float_field] input").value,
-            "109.2",
+            "109.2459",
             "The value should should be formatted on blur."
         );
 
         await clickSave(target);
         assert.strictEqual(
             target.querySelector(".o_field_widget input").value,
-            "109.2",
+            "109.2459",
             "The new value should be rounded properly."
         );
     });

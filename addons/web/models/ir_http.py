@@ -175,5 +175,5 @@ class Http(models.AbstractModel):
 
     def get_currencies(self):
         Currency = self.env['res.currency']
-        currencies = Currency.search([]).read(['symbol', 'position', 'decimal_places'])
-        return {c['id']: {'symbol': c['symbol'], 'position': c['position'], 'digits': [69,c['decimal_places']]} for c in currencies}
+        currencies = Currency.search([]).read(['name', 'symbol', 'position', 'decimal_places'])
+        return {c['id']: {'name': c['name'], 'symbol': c['symbol'], 'position': c['position'], 'digits': [69,c['decimal_places']]} for c in currencies}

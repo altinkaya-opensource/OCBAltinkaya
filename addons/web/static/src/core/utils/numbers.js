@@ -54,6 +54,30 @@ export function insertThousandsSep(number, thousandsSep = ",", grouping = []) {
 }
 
 /**
+ * yigit: display rule shared by every price and amount: round to 4 decimals and drop
+ * the trailing zeros, but keep at least 2 decimals. A whole Turkish lira value is
+ * displayed without decimals. Same as `money_display` on the server.
+ *
+ * @param {number | null} value
+ * @param {Object} [currency] an item of `session.currencies`
+ * @returns {{value: number, digits: [number, number]}} the rounded value and the
+ *   `digits` to format it with
+ */
+export function moneyDisplay(value, currency) {
+    const fixed = (value || 0).toFixed(4);
+    const decimals = (fixed.split(".")[1] || "").replace(/0+$/, "").length;
+    let minDecimals = 2;
+    if (currency && currency.name === "TRY" && !decimals) {
+        minDecimals = 0;
+    } else if (currency && currency.digits) {
+        // currencies without a subunit (e.g. JPY) keep their own precision
+        minDecimals = Math.min(currency.digits[1], 2);
+    }
+    // adding 0 removes the minus sign of a negative zero
+    return { value: Number(fixed) + 0, digits: [69, Math.max(decimals, minDecimals)] };
+}
+
+/**
  * Format a number to a human readable format. For example, 3000 could become 3k.
  * Or massive number can use the scientific exponential notation.
  *

@@ -40,22 +40,11 @@ export class MonetaryField extends Component {
         return this.currency ? this.currency.symbol : "";
     }
 
-    get currencyDigits() {
-        if (this.props.useFieldDigits) {
-            return this.props.record.fields[this.props.name].digits;
-        }
-        if (!this.currency) {
-            return null;
-        }
-        return session.currencies[this.currencyId].digits;
-    }
-
     get formattedValue() {
         if (this.props.inputType === "number" && !this.props.readonly && this.props.value) {
             return this.props.value;
         }
         return formatMonetary(this.props.value, {
-            digits: this.currencyDigits,
             currencyId: this.currencyId,
             noSymbol: !this.props.readonly || this.props.hideSymbol,
         });
@@ -67,7 +56,6 @@ MonetaryField.props = {
     ...standardFieldProps,
     currencyField: { type: String, optional: true },
     inputType: { type: String, optional: true },
-    useFieldDigits: { type: Boolean, optional: true },
     hideSymbol: { type: Boolean, optional: true },
     placeholder: { type: String, optional: true },
 };
@@ -83,7 +71,6 @@ MonetaryField.extractProps = ({ attrs }) => {
     return {
         currencyField: attrs.options.currency_field,
         inputType: attrs.type,
-        useFieldDigits: attrs.options.field_digits,
         hideSymbol: attrs.options.no_symbol,
         placeholder: attrs.placeholder,
     };

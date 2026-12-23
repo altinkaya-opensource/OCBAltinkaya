@@ -3375,8 +3375,8 @@ QUnit.module("Views", (hooks) => {
         );
         assert.strictEqual(
             target.querySelectorAll("tfoot td")[1].textContent,
-            "2000.000",
-            "aggregates monetary use digits attribute if available"
+            "2000.00",
+            "yigit: aggregates monetary follow the display rule of the amounts"
         );
     });
 
@@ -3491,13 +3491,13 @@ QUnit.module("Views", (hooks) => {
         });
 
         assert.deepEqual(getNodesTextContent(target.querySelectorAll("tbody [name='amount']")), [
-            "$\u00a01200.0000",
-            "$\u00a0500.0000",
-            "$\u00a0300.0000",
-            "$\u00a00.0000",
+            "$\u00a01200.00",
+            "$\u00a0500.00",
+            "$\u00a0300.00",
+            "$\u00a00.00",
         ]);
 
-        assert.strictEqual(target.querySelectorAll("tfoot td")[1].textContent, "$\u00a02000.0000");
+        assert.strictEqual(target.querySelectorAll("tfoot td")[1].textContent, "$\u00a02000.00");
     });
 
     QUnit.test(
@@ -3524,12 +3524,12 @@ QUnit.module("Views", (hooks) => {
 
             assert.deepEqual(
                 getNodesTextContent(target.querySelectorAll("tbody .o_monetary_cell")),
-                ["$\u00a00.4000", "$\u00a013.0000", "$\u00a0-3.0000", "$\u00a09.0000"]
+                ["$\u00a00.40", "$\u00a013.00", "$\u00a0-3.00", "$\u00a09.00"]
             );
 
             assert.strictEqual(
                 target.querySelectorAll("tfoot td")[1].textContent,
-                "$\u00a019.4000"
+                "$\u00a019.40"
             );
         }
     );
