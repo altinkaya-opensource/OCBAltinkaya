@@ -170,6 +170,7 @@ class ImDispatch(threading.Thread):
     def __init__(self):
         super().__init__(daemon=True, name=f'{__name__}.Bus')
         self._channels_to_ws = {}
+        self._start_lock = threading.Lock()
 
     def subscribe(self, channels, last, db, websocket):
         """
@@ -183,7 +184,9 @@ class ImDispatch(threading.Thread):
         outdated_channels = websocket._channels - channels
         self._clear_outdated_channels(websocket, outdated_channels)
         websocket.subscribe(channels, last)
-        with contextlib.suppress(RuntimeError):
+        # yiğit: one start at a time. Sentry wraps `run` in `start`, so a second start
+        # wraps it twice and the thread dies: no notification until the next restart.
+        with self._start_lock, contextlib.suppress(RuntimeError):
             if not self.is_alive():
                 self.start()
 
